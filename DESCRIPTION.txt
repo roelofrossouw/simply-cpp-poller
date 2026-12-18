@@ -1,0 +1,1 @@
+C++20 poll-and-publish framework for pollers: schedule and pacing, retries and backoff, sessions, per-device state, rate limits, Kafka publishing, figures and the systemd service around them
