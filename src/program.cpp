@@ -135,16 +135,10 @@ namespace sc::poller {
         // The figures for monitoring, on a thread of their own while it polls ([rest] endpoint).
         const auto started = steady_clock::now();
         const auto figures = [&] {
-            json values{{"version", info_.version},
-                        {"uptime_s", std::chrono::duration_cast<std::chrono::seconds>(steady_clock::now() - started).count()}};
-            if (how.figures)
-                for (const auto &[name, value]: how.figures().items()) values[name] = value;
-            if (how.kafka) {
-                const auto counts = how.kafka->delivered();
-                values["kafka_delivered"] = counts.delivered;
-                values["kafka_failed"] = counts.failed;
-            }
-            return values;
+            // Kept until the copy is made: items() of a temporary would iterate a destroyed object.
+            const json own = how.figures ? how.figures() : json::object();
+            return status_figures(info_.version, std::chrono::duration_cast<std::chrono::seconds>(steady_clock::now() - started), own,
+                                  how.kafka ? std::optional<delivery>{how.kafka->delivered()} : std::nullopt);
         };
         struct served {
             std::unique_ptr<sc::rest_server::server> server;

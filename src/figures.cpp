@@ -3,6 +3,18 @@
 #include <algorithm>
 
 namespace sc::poller {
+    json status_figures(const std::string_view version, const std::chrono::seconds uptime, const json &own,
+                        const std::optional<delivery> &kafka) {
+        json values{{"version", std::string{version}}, {"uptime_s", uptime.count()}};
+        if (own.is_object())
+            for (const auto &[name, value]: own.items()) values[name] = value;
+        if (kafka) {
+            values["kafka_delivered"] = kafka->delivered;
+            values["kafka_failed"] = kafka->failed;
+        }
+        return values;
+    }
+
     std::string metrics_text(const json &figures, const std::string_view prefix, const std::vector<metric> &metrics) {
         static const metric uptime{"uptime_s", "uptime_seconds", metric_kind::gauge, {}};
         std::string out;

@@ -68,4 +68,13 @@ int main() {
     }
 
     TEST_SUMMARY();
+
+    SECTION("status_figures: version and uptime first, the poller's own in order, then Kafka");
+    {
+        const auto own = [] { return sc::poller::json{{"vehicles", 3}, {"positions", 10}}; };
+        // A temporary as the poller's figures, as serve() gets them.
+        const auto values = sc::poller::status_figures("1.2.3", std::chrono::seconds{5}, own(), sc::poller::delivery{7, 1});
+        CHECK_EQ(values.dump(), std::string{R"({"version":"1.2.3","uptime_s":5,"vehicles":3,"positions":10,"kafka_delivered":7,"kafka_failed":1})"});
+        CHECK_EQ(sc::poller::status_figures("1", std::chrono::seconds{0}, nullptr).dump(), std::string{R"({"version":"1","uptime_s":0})"});
+    }
 }

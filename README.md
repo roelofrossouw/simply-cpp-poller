@@ -60,7 +60,8 @@ Part of the [simply-cpp](https://github.com/roelofrossouw/simply-cpp) suite. C++
   once a minute while they last; `progress()` for the progress line. `since_last` for its counters.
 - `kafka_settings_from(conf)` ([kafka] brokers, topic, client_id, SASL/TLS) and `kafka_output`.
 
-`#include <sc/poller/figures.h>`: `metrics_text(figures, prefix, metrics)`.
+`#include <sc/poller/figures.h>`: `status_figures(version, uptime, own, kafka)` (/status), and
+`metrics_text(figures, prefix, metrics)` (/metrics).
 
 `#include <sc/poller/program.h>`: `main()`.
 
